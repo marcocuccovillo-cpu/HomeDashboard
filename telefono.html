@@ -773,6 +773,7 @@
     <div class="imp-sez">Altre pagine</div>
     <a class="imp-link" href="dove.html" target="_blank" rel="noopener"><b>🏠 Casa · «Dove siete?»</b><small>Bologna dal vivo e la vostra casetta: chi è alla finestra, chi torna, chi è fuori</small></a>
     <a class="imp-link" href="gatto.html" target="_blank" rel="noopener"><b>🐱 La stanza del gatto</b><small>Per un telefono avanzato in casa: il gatto vive lì e segue quello che succede</small></a>
+    <a class="imp-link" href="telecomando-tv.html" target="_blank" rel="noopener"><b>📡 Telecomando TV</b><small>Per il telefono del salotto con l'infrarosso: serve la mini-app Telecomando (si scarica da questa pagina)</small></a>
     <a class="imp-link" href="divano.html" target="_blank" rel="noopener"><b>🎲 Giochi da divano</b><small>In due sullo stesso schermo, passandovi il dispositivo: va anche sull'iPad vecchio</small></a>
     <a class="imp-link" href="tv.html" target="_blank" rel="noopener"><b>📺 Guida TV</b><small>Il palinsesto del digitale terrestre con i canali che scegli, per lo schermo accanto alla TV</small></a>
     <a class="imp-link" href="comodino.html" target="_blank" rel="noopener"><b>🌙 Comodino</b><small>Orologio e sveglia dai turni, per un telefono sul comodino</small></a>
@@ -785,25 +786,25 @@
   </div>
 </div>
 
-<script src="comune.js?v=105"></script>
-<script src="stato.js?v=105"></script>
-<script src="forza4.js?v=105"></script>
-<script src="giochi.js?v=105"></script>
-<script src="rete.js?v=105"></script>
-<script src="tragitti.js?v=105"></script>
-<script src="suoni.js?v=105"></script>
-<script src="telecomando.js?v=105"></script>
-<script src="spesa.js?v=105"></script>
-<script src="coppia.js?v=105"></script>
-<script src="occhiata.js?v=105"></script>
-<script src="chatplus.js?v=105"></script>
-<script src="giochi2.js?v=105"></script>
-<script src="scacchi.js?v=105"></script>
-<script src="carte.js?v=105"></script>
-<script src="eroefoto.js?v=105"></script>
-<script src="compleanni.js?v=105"></script>
-<script src="gattodisegno.js?v=105"></script>
-<script src="gattino.js?v=105"></script>
+<script src="comune.js?v=106"></script>
+<script src="stato.js?v=106"></script>
+<script src="forza4.js?v=106"></script>
+<script src="giochi.js?v=106"></script>
+<script src="rete.js?v=106"></script>
+<script src="tragitti.js?v=106"></script>
+<script src="suoni.js?v=106"></script>
+<script src="telecomando.js?v=106"></script>
+<script src="spesa.js?v=106"></script>
+<script src="coppia.js?v=106"></script>
+<script src="occhiata.js?v=106"></script>
+<script src="chatplus.js?v=106"></script>
+<script src="giochi2.js?v=106"></script>
+<script src="scacchi.js?v=106"></script>
+<script src="carte.js?v=106"></script>
+<script src="eroefoto.js?v=106"></script>
+<script src="compleanni.js?v=106"></script>
+<script src="gattodisegno.js?v=106"></script>
+<script src="gattino.js?v=106"></script>
 <script>
 // ================= schede =================
 var scheda = "oggi";   // all'apertura si vede sempre Oggi
@@ -817,7 +818,7 @@ function mostraScheda(n) {
   if (n === "giochi") disegnaGiochi(); else if (window.snFerma) snFerma();   // lo snake si ferma se cambi scheda
   ["tv", "gatto"].forEach(function (k) {   // la pagina vera si carica la prima volta che apri la scheda; fuori vista il gatto si ferma
     var f = document.querySelector("#s-" + k + " iframe");
-    if (n === k && !f.src) f.src = f.getAttribute("data-src") + "?v=105";
+    if (n === k && !f.src) f.src = f.getAttribute("data-src") + "?v=106";
     try { if (f.contentWindow) f.contentWindow.inPausa = n !== k; } catch (e) {}
   });
   if (window.GATTINO) GATTINO.nascondi(n === "gatto");
