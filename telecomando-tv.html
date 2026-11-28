@@ -16,6 +16,7 @@
      In più: i canali preferiti con cosa c'è adesso (dal palinsesto), timer di spegnimento e "Buonanotte" (TV e radio del tablet). */
   :root { --bg: #15131c; --card: #201d29; --card2: #2a2634; --line: rgba(255,255,255,.08); --ink: #f7f2ec; --muted: rgba(247,242,236,.55); --accent: #ff5468; --oro: #ffcf5a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: Outfit, system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
   body { padding: calc(10px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom)); max-width: 460px; margin: 0 auto; }
   button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
@@ -61,6 +62,11 @@
   .prova.scelto { box-shadow: 0 0 0 2px var(--oro); }
   .prova button { background: var(--card2); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; } .prova button.usa { background: var(--accent); }
   .chiudi { width: 100%; background: var(--card2); border-radius: 14px; padding: 13px; margin-top: 8px; font-weight: 600; }
+  .cerca-tasto { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+  .cerca-tasto select { flex: 1; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 11px; font: inherit; }
+  .cerca-tasto button { background: var(--card2); border-radius: 12px; padding: 11px 14px; font-weight: 600; } .cerca-tasto button.usa, #ct-via.attivo { background: var(--accent); }
+  .cerca-tasto b { min-width: 52px; text-align: center; font-size: 18px; }
+  #ct-stato { font-size: 13px; color: var(--oro); min-height: 18px; margin: 4px 2px; } #ct-salvati { font-size: 12.5px; color: var(--muted); margin: 6px 2px; }
   #scan-stato { font-size: 13px; color: var(--oro); min-height: 18px; margin: 6px 2px; }
 </style>
 </head>
@@ -113,12 +119,18 @@
   <p style="margin-top:14px">Nessuna funziona? Prova la ricerca: il telefono manda l'accensione con tutti gli indirizzi RC5, uno ogni 2 secondi. Appena la TV si spegne tocca <b>Si è spenta!</b>.</p>
   <button class="chiudi" id="b-scan" type="button">🔎 Cerca l'indirizzo</button>
   <div id="scan-stato"></div>
+  <h3 style="margin-top:22px">Un tasto non funziona?</h3>
+  <p>Con il <b>telecomando vero</b> apri il menu della TV (così le frecce si vedono muovere). Poi scegli il tasto qui sotto e tocca <b>Cerca</b>: il telefono prova un codice ogni 1,5 secondi. Appena la TV reagisce tocca <b>Ha funzionato!</b>, poi controlla con <b>Riprova</b> (o − / +, se eri in ritardo di un colpo) e <b>Salva</b>.</p>
+  <div class="cerca-tasto"><select id="ct-tasto"></select><button type="button" id="ct-via">🔎 Cerca</button></div>
+  <div id="ct-stato"></div>
+  <div class="cerca-tasto" id="ct-regola" hidden><button type="button" data-d="-1">−</button><b id="ct-cod"></b><button type="button" data-d="1">+</button><button type="button" id="ct-riprova">Riprova</button><button type="button" id="ct-salva" class="usa">Salva</button></div>
+  <div id="ct-salvati"></div>
   <button class="chiudi" id="b-chiudi" type="button">Fatto</button>
 </div></div>
 
-<script src="comune.js?v=106"></script>
-<script src="stato.js?v=106"></script>
-<script src="telecomando.js?v=106"></script>
+<script src="comune.js?v=107"></script>
+<script src="stato.js?v=107"></script>
+<script src="telecomando.js?v=107"></script>
 <script>
 // ================= i segnali infrarossi (tempi in microsecondi: acceso, spento, acceso…) =================
 function unisci(a) {   // due pezzi uguali di fila diventano uno (il trasmettitore vuole acceso/spento alternati)
@@ -153,9 +165,10 @@ var PROFILI = [
   { id: "jvc", nome: "JVC originale", proto: "jvc", ind: 3 }
 ];
 var CONF = leggi("tv_ir", { proto: "rc5", ind: 0, id: "rc5-0" });
+var TASTI = leggi("tv_ir_tasti", {});   // codici trovati con "Un tasto non funziona?" (valgono per l'RC5)
 function segnale(k, nuovo) {
   var n = /^n(\d)$/.exec(k);
-  if (CONF.proto === "rc5") return rc5(CONF.ind, n ? +n[1] : RC5TV[k], nuovo);
+  if (CONF.proto === "rc5") return rc5(CONF.ind, n ? +n[1] : TASTI[k] != null ? TASTI[k] : RC5TV[k], nuovo);
   if (CONF.proto === "jvc") return jvc(CONF.ind, n ? JVCNUM[+n[1]] : JVCTV[k]);
   return nec(CONF.ind, n ? +n[1] : RC5TV[k]);
 }
@@ -267,8 +280,38 @@ $("b-scan").onclick = function () {
     var x = rc5(SCAN.ind, 12, true); if (IR) AndroidIR.invia(x.f, x.s.join(","));
   }, 2000);
 };
-$("b-imp").onclick = function () { disegnaProfili(); $("imp").classList.add("on"); };
-$("b-chiudi").onclick = function () { $("imp").classList.remove("on"); };
+// ---------- un tasto alla volta: prima i codici più probabili sulle Vestel, poi tutti gli altri da 0 a 127
+var NOMI_TASTI = { su: "▲ Su", giu: "▼ Giù", sx: "◀ Sinistra", dx: "▶ Destra", ok: "OK", menu: "Menu", indietro: "Indietro", sorgente: "Sorgente", guida: "Guida", info: "Info", muto: "Muto", volsu: "Volume +", volgiu: "Volume −", chsu: "Canale +", chgiu: "Canale −" };
+var PROBABILI = { su: [32, 80, 76, 30, 92], giu: [33, 81, 77, 31, 93], sx: [17, 85, 21, 78, 94], dx: [16, 86, 22, 79, 95], ok: [87, 53, 59, 23, 9, 56, 82],
+  menu: [48, 46, 82, 59, 18, 63], indietro: [34, 10, 83, 35, 54], sorgente: [56, 57, 63, 40, 34], guida: [47, 15, 79, 44, 105], info: [15, 18, 47, 60] };
+var CT = { giro: null, lista: [], pos: 0, cod: null };
+(function () { var sel = $("ct-tasto"); Object.keys(NOMI_TASTI).forEach(function (k) { var o = el("option"); o.value = k; o.textContent = NOMI_TASTI[k]; sel.appendChild(o); }); })();
+function provaCodice(c) { var x = rc5(CONF.ind, c, true); if (IR) AndroidIR.invia(x.f, x.s.join(",")); }
+function scriviSalvati() { var k = Object.keys(TASTI); $("ct-salvati").textContent = k.length ? "Codici salvati: " + k.map(function (x) { return (NOMI_TASTI[x] || x) + " = " + TASTI[x]; }).join(" · ") : ""; }
+function fermaCT() { clearInterval(CT.giro); CT.giro = null; $("ct-via").textContent = "🔎 Cerca"; $("ct-via").classList.remove("attivo"); }
+$("ct-via").onclick = function () {
+  if (CT.giro) {   // "Ha funzionato!": mi fermo sul codice appena provato
+    fermaCT(); CT.cod = CT.lista[CT.pos - 1]; $("ct-cod").textContent = CT.cod; $("ct-regola").hidden = false;
+    $("ct-stato").textContent = "Fermo sul codice " + CT.cod + ": tocca Riprova per controllare, − / + se era quello prima o dopo."; return;
+  }
+  var k = $("ct-tasto").value, prima = (PROBABILI[k] || []).slice(), tutti = [];
+  for (var i = 0; i < 128; i++) if (prima.indexOf(i) < 0) tutti.push(i);
+  CT.lista = prima.concat(tutti); CT.pos = 0; $("ct-regola").hidden = true;
+  this.textContent = "✋ Ha funzionato!"; this.classList.add("attivo");
+  CT.giro = setInterval(function () {
+    if (CT.pos >= CT.lista.length) { fermaCT(); $("ct-stato").textContent = "Provati tutti i 128 codici senza risposta: dimmelo e cerchiamo un'altra strada."; return; }
+    var c = CT.lista[CT.pos++]; $("ct-stato").textContent = "Provo il codice " + c + " (" + CT.pos + " di 128)…"; provaCodice(c);
+  }, 1500);
+};
+[].forEach.call(document.querySelectorAll("#ct-regola [data-d]"), function (b) { b.onclick = function () { CT.cod = Math.max(0, Math.min(127, CT.cod + +b.getAttribute("data-d"))); $("ct-cod").textContent = CT.cod; provaCodice(CT.cod); }; });
+$("ct-riprova").onclick = function () { provaCodice(CT.cod); };
+$("ct-salva").onclick = function () {
+  var k = $("ct-tasto").value; TASTI[k] = CT.cod; salva("tv_ir_tasti", TASTI); scriviSalvati();
+  $("ct-stato").textContent = "Salvato: " + NOMI_TASTI[k] + " = " + CT.cod + ". Passa al tasto successivo."; $("ct-regola").hidden = true;
+  var sel = $("ct-tasto"); if (sel.selectedIndex < sel.options.length - 1) sel.selectedIndex++;
+};
+$("b-imp").onclick = function () { disegnaProfili(); scriviSalvati(); $("imp").classList.add("on"); };
+$("b-chiudi").onclick = function () { fermaCT(); $("imp").classList.remove("on"); };
 
 // ================= via =================
 disegnaCanali(); caricaPalinsesto(); mostraCifre();

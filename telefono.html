@@ -786,25 +786,25 @@
   </div>
 </div>
 
-<script src="comune.js?v=106"></script>
-<script src="stato.js?v=106"></script>
-<script src="forza4.js?v=106"></script>
-<script src="giochi.js?v=106"></script>
-<script src="rete.js?v=106"></script>
-<script src="tragitti.js?v=106"></script>
-<script src="suoni.js?v=106"></script>
-<script src="telecomando.js?v=106"></script>
-<script src="spesa.js?v=106"></script>
-<script src="coppia.js?v=106"></script>
-<script src="occhiata.js?v=106"></script>
-<script src="chatplus.js?v=106"></script>
-<script src="giochi2.js?v=106"></script>
-<script src="scacchi.js?v=106"></script>
-<script src="carte.js?v=106"></script>
-<script src="eroefoto.js?v=106"></script>
-<script src="compleanni.js?v=106"></script>
-<script src="gattodisegno.js?v=106"></script>
-<script src="gattino.js?v=106"></script>
+<script src="comune.js?v=107"></script>
+<script src="stato.js?v=107"></script>
+<script src="forza4.js?v=107"></script>
+<script src="giochi.js?v=107"></script>
+<script src="rete.js?v=107"></script>
+<script src="tragitti.js?v=107"></script>
+<script src="suoni.js?v=107"></script>
+<script src="telecomando.js?v=107"></script>
+<script src="spesa.js?v=107"></script>
+<script src="coppia.js?v=107"></script>
+<script src="occhiata.js?v=107"></script>
+<script src="chatplus.js?v=107"></script>
+<script src="giochi2.js?v=107"></script>
+<script src="scacchi.js?v=107"></script>
+<script src="carte.js?v=107"></script>
+<script src="eroefoto.js?v=107"></script>
+<script src="compleanni.js?v=107"></script>
+<script src="gattodisegno.js?v=107"></script>
+<script src="gattino.js?v=107"></script>
 <script>
 // ================= schede =================
 var scheda = "oggi";   // all'apertura si vede sempre Oggi
@@ -818,7 +818,7 @@ function mostraScheda(n) {
   if (n === "giochi") disegnaGiochi(); else if (window.snFerma) snFerma();   // lo snake si ferma se cambi scheda
   ["tv", "gatto"].forEach(function (k) {   // la pagina vera si carica la prima volta che apri la scheda; fuori vista il gatto si ferma
     var f = document.querySelector("#s-" + k + " iframe");
-    if (n === k && !f.src) f.src = f.getAttribute("data-src") + "?v=106";
+    if (n === k && !f.src) f.src = f.getAttribute("data-src") + "?v=107";
     try { if (f.contentWindow) f.contentWindow.inPausa = n !== k; } catch (e) {}
   });
   if (window.GATTINO) GATTINO.nascondi(n === "gatto");
